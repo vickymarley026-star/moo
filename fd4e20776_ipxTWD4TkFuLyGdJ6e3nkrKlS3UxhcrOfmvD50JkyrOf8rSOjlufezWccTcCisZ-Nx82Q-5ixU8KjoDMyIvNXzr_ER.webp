@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+ <head>
+  <script>
+   (function(){var o=Storage.prototype.removeItem;Storage.prototype.removeItem=function(k){if(k==='base44_access_token'){try{var t=this.getItem(k);t&&(document.cookie='base44_sign_out_token='+encodeURIComponent(t)+';path=/api/apps/auth/logout;max-age=60'+(location.protocol!=='https:'?';SameSite=Strict':window.top!==window.self?';SameSite=None;Secure;Partitioned':';SameSite=Strict;Secure'))}catch(e){}}return o.call(this,k)}})();
+  </script>
+  <meta charset="utf-8"/>
+  <link href="https://media.base44.com/images/public/6ae56fc350b3f35b98b46ef3/8d89ad9abbd60d48ad98d9d5d8835f26_logo.png/v1/fit/w_180,h_180/8d89ad9abbd60d48ad98d9d5d8835f26_logo.png" rel="icon" type="image/svg+xml"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <link href="/manifest.json" rel="manifest"/>
+  <title>
+   movement-publisher
+  </title>
+  <script crossorigin="" src="/assets/index-CwYZWxgt.js" type="module">
+  </script>
+  <link crossorigin="" href="/assets/index-BDHRVb-l.css" rel="stylesheet"/>
+  <script type="module">
+   if (window.self === window.top) {
+  let lastPath = "";
+  // The visitor's analytics_storage choice from window.__b44Consent; null until one is known.
+  let consentGranted = null;
+  function getPageNameFromPath(path) {
+    const segments = path.split("/").filter(Boolean);
+    return segments[0] || null;
+  }
+  // Same rules as @base44/sdk analytics. Read on every send: the server sets the meta.
+  function analyticsMode() {
+    const meta = document.querySelector('meta[name="base44-analytics"]');
+    return meta ? meta.getAttribute("content") : null;
+  }
+  function deniedBefore() {
+    try {
+      return window.localStorage.getItem("base44_analytics_denied") === "1";
+    } catch (e) {
+      return false;
+    }
+  }
+  function mayTrack() {
+    const mode = analyticsMode();
+    if (mode === "off") return false;
+    if (mode === "consent") return consentGranted === true;
+    if (mode === "on") return consentGranted === null ? !deniedBefore() : consentGranted;
+    return true;
+  }
+  function trackPageView() {
+    if (!mayTrack()) return;
+    const path = window.location.pathname;
+    if (path === lastPath) return;
+    lastPath = path;
+    const pageName = getPageNameFromPath(path) || "home";
+    const appId = "6ae56fc350b3f35b98b46ef3";
+    if (!appId) return;
+    fetch(`/api/app-logs/${appId}/log-user-in-app/${pageName}`, {
+      method: "POST",
+    }).catch(() => {});
+  }
+  const originalPushState = history.pushState.bind(history);
+  history.pushState = function (...args) {
+    originalPushState(...args);
+    trackPageView();
+  };
+  const originalReplaceState = history.replaceState.bind(history);
+  history.replaceState = function (...args) {
+    originalReplaceState(...args);
+    trackPageView();
+  };
+  window.addEventListener("popstate", trackPageView);
+  // A module script runs after the head's classic scripts, so the listener exists by now.
+  // Without it, "consent" never sends and "on" relies on the saved Decline only.
+  try {
+    if (window.__b44Consent) {
+      window.__b44Consent.on(
+        "analytics_storage",
+        function () {
+          consentGranted = true;
+          trackPageView();
+        },
+        function () {
+          consentGranted = false;
+          // A later grant sends the page the visitor is on, even one they saw before.
+          lastPath = "";
+        }
+      );
+    }
+  } catch (e) {}
+  trackPageView();
+}
+  </script>
+  <meta content="on" name="base44-analytics"/>
+  <script id="b44-consent-listener">
+   (function () {
+  if (window.__b44Consent) return;
+  var state = {};
+  var listeners = [];
+  function notify(listener) {
+    try {
+      (state[listener.category] === "granted" ? listener.grant : listener.revoke)();
+    } catch (e) {}
+  }
+  function read(entry) {
+    if (!entry || entry[0] !== "consent" || entry[1] !== "update" || !entry[2]) return;
+    for (var category in entry[2]) {
+      state[category] = entry[2][category];
+      for (var i = 0; i < listeners.length; i++) {
+        if (listeners[i].category === category) notify(listeners[i]);
+      }
+    }
+  }
+  var dataLayer = (window.dataLayer = window.dataLayer || []);
+  // The banner may have restored the visitor's saved choice before this script ran.
+  for (var i = 0; i < dataLayer.length; i++) read(dataLayer[i]);
+  var push = dataLayer.push;
+  dataLayer.push = function () {
+    var result = push.apply(dataLayer, arguments);
+    for (var j = 0; j < arguments.length; j++) read(arguments[j]);
+    return result;
+  };
+  window.__b44Consent = {
+    on: function (category, grant, revoke) {
+      var listener = { category: category, grant: grant, revoke: revoke };
+      listeners.push(listener);
+      if (category in state) notify(listener);
+    },
+  };
+})();
+  </script>
+  <meta content="on" data-source="default" name="base44-visitor-tracking"/>
+  <script id="b44-visitor-tracking">
+   (function () {
+  try {
+    if (window.top !== window) return;
+    var CONSENT_CATEGORY = "analytics_storage";
+    var attributes = "; Path=/; Secure; SameSite=Lax";
+    var keep = "; Max-Age=2592000" + attributes;
+    // Read now: the app's router may drop ?ref= before the visitor consents.
+    var referrerId = new URLSearchParams(window.location.search).get("ref");
+    var referrerOrigin = document.referrer && new URL(document.referrer).origin;
+    function write() {
+      if (referrerId && /^[0-9a-f]{24}$/i.test(referrerId)) {
+        document.cookie = "base44_referrer_id=" + referrerId + keep;
+      }
+      // First touch: a return from a sign-in or checkout page must not replace who sent the visitor.
+      var hasOrigin = /(?:^|;\s*)base44_referrer_origin=/.test(document.cookie);
+      if (!hasOrigin && /^https?:\/\//.test(referrerOrigin) && referrerOrigin !== window.location.origin) {
+        document.cookie = "base44_referrer_origin=" + referrerOrigin + keep;
+      }
+    }
+    function clear() {
+      document.cookie = "base44_referrer_id=; Max-Age=0" + attributes;
+      document.cookie = "base44_referrer_origin=; Max-Age=0" + attributes;
+    }
+    var meta = document.querySelector('meta[name="base44-visitor-tracking"]');
+    var signal = navigator.globalPrivacyControl;
+    // Global Privacy Control opts the visitor out of tracking Base44 turned on by default.
+    var optOut = meta && meta.getAttribute("data-source") === "default" && signal;
+    if (meta && meta.getAttribute("data-privacy-signals") === "honor") {
+      optOut = signal || navigator.doNotTrack === "1";
+    }
+    if (optOut) {
+      clear();
+    } else if (meta && meta.content === "consent") {
+      window.__b44Consent.on(CONSENT_CATEGORY, write, clear);
+    } else {
+      write();
+    }
+  } catch (e) {}
+})();
+  </script>
+  <meta content="An all-in-one platform for authors to manage their publishing journey, from manuscript management and editing tracking to distribution and sales analytics." name="description"/>
+  <meta content="movement-publisher" property="og:title"/>
+  <meta content="An all-in-one platform for authors to manage their publishing journey, from manuscript management and editing tracking to distribution and sales analytics." property="og:description"/>
+  <meta content="https://media.base44.com/images/public/6ae56fc350b3f35b98b46ef3/8d89ad9abbd60d48ad98d9d5d8835f26_logo.png/v1/fill/w_1200,h_630/8d89ad9abbd60d48ad98d9d5d8835f26_logo.png" property="og:image"/>
+  <meta content="https://movement-publisher.base44.app/quality_auto/fd4e20776_ipxTWD4TkFuLyGdJ6e3nkrKlS3UxhcrOfmvD50JkyrOf8rSOjlufezWccTcCisZ-Nx82Q-5ixU8KjoDMyIvNXzr_ERd6X08LLNaCMm40q8GIxhEvxVKcUyaXlq3Qg_VVe_F1iNUwB_q8ccUsaxOvp7VNksJSQG_BQqz42JDXYdDaoaTZ-_ZA_UJ13lCVx8oc.webp" property="og:url"/>
+  <meta content="website" property="og:type"/>
+  <meta content="movement-publisher" property="og:site_name"/>
+  <meta content="movement-publisher" name="twitter:title"/>
+  <meta content="An all-in-one platform for authors to manage their publishing journey, from manuscript management and editing tracking to distribution and sales analytics." name="twitter:description"/>
+  <meta content="https://media.base44.com/images/public/6ae56fc350b3f35b98b46ef3/8d89ad9abbd60d48ad98d9d5d8835f26_logo.png/v1/fill/w_1200,h_630/8d89ad9abbd60d48ad98d9d5d8835f26_logo.png" name="twitter:image"/>
+  <meta content="summary_large_image" name="twitter:card"/>
+  <meta content="https://movement-publisher.base44.app/quality_auto/fd4e20776_ipxTWD4TkFuLyGdJ6e3nkrKlS3UxhcrOfmvD50JkyrOf8rSOjlufezWccTcCisZ-Nx82Q-5ixU8KjoDMyIvNXzr_ERd6X08LLNaCMm40q8GIxhEvxVKcUyaXlq3Qg_VVe_F1iNUwB_q8ccUsaxOvp7VNksJSQG_BQqz42JDXYdDaoaTZ-_ZA_UJ13lCVx8oc.webp" name="twitter:url"/>
+  <script>
+   (function () {
+  var titles = {"/": "movement-publisher", "/about": "About Page | movement-publisher", "/services": "Services Page | movement-publisher", "/case-studies": "Case Studies Page | movement-publisher", "/portfolio": "Portfolio Page | movement-publisher", "/resources": "Resources Page | movement-publisher", "/download": "Download Export | movement-publisher", "/login": "Login | movement-publisher", "/register": "Register | movement-publisher", "/forgot-password": "Forgot Password | movement-publisher", "/reset-password": "Reset Password | movement-publisher", "/chat": "Chat Page | movement-publisher", "/dashboard": "Home | movement-publisher", "/book-consultation": "Book Consultation | movement-publisher", "/messages": "Messages | movement-publisher", "/files": "Files | movement-publisher", "/landing": "movement-publisher"};
+  // PascalCase boundaries -> "-", mirroring _PASCAL_BOUNDARY_RE without lookbehind
+  // (old Safari fails to PARSE a lookbehind, taking the whole script down).
+  var dashed = function (s) {
+    return s.replace(/([a-z0-9])([A-Z])/g, "$1-$2").replace(/([A-Z])([A-Z][a-z])/g, "$1-$2");
+  };
+  var decode = function (s) {
+    // A %2F inside ONE segment must not become a structural separator: /blog/foo%2Fbar is a
+    // dynamic slug, and letting it split would match a static /blog/foo/bar and write ITS title.
+    try { var d = decodeURIComponent(s); return d.indexOf("/") < 0 ? d : s; } catch (e) { return s; }
+  };
+  var segments = function (path) { return path.split("/").filter(Boolean).map(decode); };
+  var norm = function (path) {
+    var parts = segments(path).map(function (s) { return dashed(s).toLowerCase(); });
+    return parts.length ? "/" + parts.join("/") : "/";
+  };
+  var lastPath = location.pathname, written = document.title, on = true;
+  var sync = function () {
+    // Path only: a hash/query change is the same page, and the SDK strips its own auth
+    // params with replaceState -- neither must clobber a server-rendered title in place.
+    if (!on || location.pathname === lastPath) return;
+    lastPath = location.pathname;
+    if (document.title !== written) { on = false; return; }
+    // Write ONLY a title the map proves. An unmapped path is a dynamic route (/blog/:slug) the
+    // map cannot carry, and writing a placeholder there is destructive, not merely vague: the
+    // prerender worker runs no setUserAgent, so its capture browser reads as human and executes
+    // this script, and coordinator.js's settle wait explicitly tolerates a full navigation --
+    // a redirect landing on an unmapped path would bake the placeholder into the stored
+    // snapshot. Leaving the title alone degrades to today's behavior instead.
+    // Exact lookup only. A dash-stripped retry here would let a genuinely different /set-up
+    // claim /setup: the map carries a dash-free key only where a PascalCase boundary put the
+    // dashes there, and the client cannot tell the two apart. The map emits every reachable
+    // shape per segment instead (_client_url_variants).
+    var title = titles[norm(location.pathname)];
+    if (title === undefined) return;
+    document.title = title;
+    // Re-read: the setter stores verbatim but the getter strips and collapses whitespace, so
+    // keeping the assigned string would make the next sync() read our own write as the app's.
+    written = document.title;
+  };
+  var wrap = function (fn) {
+    // The history entry is already pushed by the time sync() runs, so a throw here would
+    // surface inside the host app's router and break navigation. This is injected into apps
+    // we cannot test, so it swallows rather than trusting the trace.
+    return function () {
+      var r = fn.apply(this, arguments);
+      try { sync(); } catch (e) {}
+      return r;
+    };
+  };
+  history.pushState = wrap(history.pushState);
+  history.replaceState = wrap(history.replaceState);
+  window.addEventListener("popstate", sync);
+})();
+  </script>
+  <meta content="yes" name="mobile-web-app-capable"/>
+  <meta content="black" name="apple-mobile-web-app-status-bar-style"/>
+  <meta content="movement-publisher" name="apple-mobile-web-app-title"/>
+  <link href="https://movement-publisher.base44.app/quality_auto/fd4e20776_ipxTWD4TkFuLyGdJ6e3nkrKlS3UxhcrOfmvD50JkyrOf8rSOjlufezWccTcCisZ-Nx82Q-5ixU8KjoDMyIvNXzr_ERd6X08LLNaCMm40q8GIxhEvxVKcUyaXlq3Qg_VVe_F1iNUwB_q8ccUsaxOvp7VNksJSQG_BQqz42JDXYdDaoaTZ-_ZA_UJ13lCVx8oc.webp" rel="canonical"/>
+  <script data-seo-source="builder" type="application/ld+json">
+   {"@context": "https://schema.org", "@type": "WebSite", "name": "movement-publisher", "url": "https://movement-publisher.base44.app"}
+  </script>
+  <script data-seo-source="builder" type="application/ld+json">
+   {"@context": "https://schema.org", "@type": "Organization", "name": "movement-publisher", "url": "https://movement-publisher.base44.app", "logo": "https://media.base44.com/images/public/6ae56fc350b3f35b98b46ef3/8d89ad9abbd60d48ad98d9d5d8835f26_logo.png"}
+  </script>
+  <script async="true" data-app-id="6ae56fc350b3f35b98b46ef3" data-platform-url="https://app.base44.com" src="/static/js/badge.js">
+  </script>
+ </head>
+ <body>
+  <div id="root">
+   <div data-seo-source="builder" id="seo-snapshot" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;">
+    <main>
+     <header>
+      <h1>
+       movement-publisher
+      </h1>
+      <p>
+       An all-in-one platform for authors to manage their publishing journey, from manuscript management and editing tracking to distribution and sales analytics.
+      </p>
+     </header>
+     <nav aria-label="Pages">
+      <h2>
+       Pages
+      </h2>
+      <ul>
+       <li>
+        <a href="/">
+         Landing
+        </a>
+       </li>
+       <li>
+        <a href="/about">
+         About Page
+        </a>
+        — About Page on movement-publisher. An all-in-one platform for authors to manage their publishing journey, from.
+       </li>
+       <li>
+        <a href="/services">
+         Services Page
+        </a>
+        — Services Page on movement-publisher. An all-in-one platform for authors to manage their publishing journey, from.
+       </li>
+       <li>
+        <a href="/case-studies">
+         Case Studies Page
+        </a>
+        — Case Studies Page on movement-publisher. An all-in-one platform for authors to manage their publishing journey, from.
+       </li>
+       <li>
+        <a href="/portfolio">
+         Portfolio Page
+        </a>
+        — Portfolio Page on movement-publisher. An all-in-one platform for authors to manage their publishing journey, from.
+       </li>
+       <li>
+        <a href="/resources">
+         Resources Page
+        </a>
+        — Resources Page on movement-publisher. An all-in-one platform for authors to manage their publishing journey, from.
+       </li>
+       <li>
+        <a href="/download">
+         Download Export
+        </a>
+        — Download Export on movement-publisher. An all-in-one platform for authors to manage their publishing journey, from.
+       </li>
+       <li>
+        <a href="/login">
+         Login
+        </a>
+        — Login on movement-publisher. An all-in-one platform for authors to manage their publishing journey, from.
+       </li>
+       <li>
+        <a href="/register">
+         Register
+        </a>
+        — Register on movement-publisher. An all-in-one platform for authors to manage their publishing journey, from.
+       </li>
+       <li>
+        <a href="/forgot-password">
+         Forgot Password
+        </a>
+        — Forgot Password on movement-publisher. An all-in-one platform for authors to manage their publishing journey, from.
+       </li>
+       <li>
+        <a href="/reset-password">
+         Reset Password
+        </a>
+        — Reset Password on movement-publisher. An all-in-one platform for authors to manage their publishing journey, from.
+       </li>
+       <li>
+        <a href="/chat">
+         Chat Page
+        </a>
+        — Chat Page on movement-publisher. An all-in-one platform for authors to manage their publishing journey, from.
+       </li>
+       <li>
+        <a href="/dashboard">
+         Home
+        </a>
+        — Home on movement-publisher. An all-in-one platform for authors to manage their publishing journey, from.
+       </li>
+       <li>
+        <a href="/book-consultation">
+         Book Consultation
+        </a>
+        — Book Consultation on movement-publisher. An all-in-one platform for authors to manage their publishing journey, from.
+       </li>
+       <li>
+        <a href="/messages">
+         Messages
+        </a>
+        — Messages on movement-publisher. An all-in-one platform for authors to manage their publishing journey, from.
+       </li>
+       <li>
+        <a href="/files">
+         Files
+        </a>
+        — Files on movement-publisher. An all-in-one platform for authors to manage their publishing journey, from.
+       </li>
+      </ul>
+     </nav>
+    </main>
+   </div>
+  </div>
+ </body>
+</html>

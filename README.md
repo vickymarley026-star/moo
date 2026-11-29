@@ -1,0 +1,1 @@
+Each page is one self-contained HTML file (CSS, JavaScript and font are inside it). Upload ALL files in this folder to the root of your GitHub repo, then deploy on Vercel with Framework Preset: Other. Images are separate files next to the pages.
