@@ -1,0 +1,1 @@
+Upload about.html to the same deployment root as index.html and the other page files. Keep your existing vercel.json and merge any required rewrite rules rather than replacing it blindly. The page uses the existing team portrait and logo image URLs.
