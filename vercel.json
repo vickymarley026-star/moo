@@ -1,5 +1,36 @@
 {
-  "cleanUrls": true,
-  "trailingSlash": false,
-  "rewrites": [{ "source": "/services/:slug", "destination": "/services-:slug.html" }]
+  "rewrites": [
+    {
+      "source": "/services/ghostwriting",
+      "destination": "/services-ghostwriting.html"
+    },
+    {
+      "source": "/services/manuscript-critique",
+      "destination": "/services-manuscript-critique.html"
+    },
+    {
+      "source": "/services/editing",
+      "destination": "/services-editing.html"
+    },
+    {
+      "source": "/services/formatting",
+      "destination": "/services-formatting.html"
+    },
+    {
+      "source": "/services/cover-design",
+      "destination": "/services-cover-design.html"
+    },
+    {
+      "source": "/services/publishing",
+      "destination": "/services-publishing.html"
+    },
+    {
+      "source": "/services/promotion",
+      "destination": "/services-promotion.html"
+    },
+    {
+      "source": "/services/marketing",
+      "destination": "/services-marketing.html"
+    }
+  ]
 }

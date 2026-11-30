@@ -64,32 +64,68 @@ if(slides.length){slides.forEach(function(s){
  var p=s.querySelector('[aria-label="Previous slide"]'),n=s.querySelector('[aria-label="Next slide"]');
  if(p)p.onclick=function(){show(cur-1);auto()};if(n)n.onclick=function(){show(cur+1);auto()};
 });auto()}
-/* services dropdown */
+/* services dropdown + responsive mobile navigation */
 var hdr=document.querySelector('header');
 function menuLinks(cls){
  var serviceLinks=[
-  ['Ghostwriting','services-ghostwriting.html'],
-  ['Manuscript Critique','services-manuscript-critique.html'],
-  ['Editing','services-editing.html'],
-  ['Formatting','services-formatting.html'],
-  ['Cover Design','services-cover-design.html'],
-  ['Publishing','services-publishing.html'],
-  ['Promotion','services-promotion.html'],
-  ['Marketing','services-marketing.html']
+  ['Ghostwriting','/services-ghostwriting.html'],
+  ['Manuscript Critique','/services-manuscript-critique.html'],
+  ['Editing','/services-editing.html'],
+  ['Formatting','/services-formatting.html'],
+  ['Cover Design','/services-cover-design.html'],
+  ['Publishing','/services-publishing.html'],
+  ['Promotion','/services-promotion.html'],
+  ['Marketing','/services-marketing.html']
  ];
- return '<a class="'+cls+'" href="services.html">All services</a>'+serviceLinks.map(function(item){
+ return '<a class="'+cls+'" href="/services.html">All services</a>'+serviceLinks.map(function(item){
   return '<a class="'+cls+'" href="'+item[1]+'">'+item[0]+'</a>';
  }).join('');
 }
 if(hdr){
  var sb=hdr.querySelector('button[aria-haspopup]');
- if(sb){var w=sb.parentNode,box=document.createElement('div');box.className='absolute left-1/2 -translate-x-1/2 top-full pt-3 z-50';box.hidden=true;
+ if(sb){
+  var w=sb.parentNode,box=document.createElement('div');
+  box.className='absolute left-1/2 -translate-x-1/2 top-full pt-3 z-50';
+  box.style.display='none';
   box.innerHTML='<div class="w-[540px] rounded-xl border border-slate-200 bg-white shadow-xl p-2 grid grid-cols-2">'+menuLinks('block px-3 py-2 rounded-lg text-sm text-slate-700 hover:bg-slate-50')+'</div>';
-  w.appendChild(box);w.onmouseenter=function(){box.hidden=false};w.onmouseleave=function(){box.hidden=true};sb.onclick=function(){box.hidden=!box.hidden}}
+  w.appendChild(box);
+  w.onmouseenter=function(){box.style.display='block'};
+  w.onmouseleave=function(){box.style.display='none'};
+  sb.onclick=function(e){e.preventDefault();box.style.display=box.style.display==='none'?'block':'none'};
+ }
  var mb=hdr.querySelector('[aria-label="Open menu"]');
- if(mb){var m=document.createElement('div');m.hidden=true;m.className='md:hidden absolute inset-x-0 top-full bg-white border-b border-slate-200 shadow-lg px-4 py-3 flex flex-col gap-1';
-  m.innerHTML=['About|index.html#about','Portfolio|portfolio.html','Resources|resources.html'].map(function(x){x=x.split('|');return '<a class="block py-2 text-slate-700" href="'+x[1]+'">'+x[0]+'</a>'}).join('')+menuLinks('block py-2 text-slate-600 text-sm pl-3');
-  hdr.appendChild(m);mb.onclick=function(){m.hidden=!m.hidden}}
+ if(mb){
+  var m=document.createElement('div');
+  m.className='md:hidden absolute inset-x-0 top-full bg-white border-b border-slate-200 shadow-lg px-4 py-3 flex flex-col gap-1';
+  m.style.display='none';
+  m.innerHTML=
+   '<a class="block py-2 text-slate-700" href="/index.html#about">About</a>'+
+   '<a class="block py-2 text-slate-700" href="/portfolio.html">Portfolio</a>'+
+   '<a class="block py-2 text-slate-700" href="/resources.html">Resources</a>'+
+   menuLinks('block py-2 text-slate-600 text-sm pl-3');
+  hdr.appendChild(m);
+  mb.setAttribute('aria-expanded','false');
+  mb.setAttribute('aria-controls','mobile-site-menu');
+  m.id='mobile-site-menu';
+  mb.addEventListener('click',function(e){
+   e.preventDefault();
+   var open=m.style.display!=='none';
+   m.style.display=open?'none':'flex';
+   mb.setAttribute('aria-expanded',open?'false':'true');
+  });
+  m.addEventListener('click',function(e){
+   if(e.target.closest('a')){
+    m.style.display='none';
+    mb.setAttribute('aria-expanded','false');
+   }
+  });
+  document.addEventListener('click',function(e){
+   if(!hdr.contains(e.target)){
+    m.style.display='none';
+    mb.setAttribute('aria-expanded','false');
+   }
+  });
+ }
 }
 /* buttons that were router links */
 document.addEventListener('click',function(e){
