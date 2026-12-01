@@ -1,0 +1,11 @@
+{
+  "name": "Northwind Studio",
+  "tagline": "Built with Pagecraft CMS",
+  "footer": "© 2026 Northwind Studio",
+  "home": "home",
+  "theme": { "accent": "#1f6f5c", "text": "#1b1d1f", "bg": "#fbfaf7", "radius": 14 },
+  "pages": [
+    { "slug": "home", "title": "Home", "inNav": true },
+    { "slug": "about", "title": "About", "inNav": true }
+  ]
+}

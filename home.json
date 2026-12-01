@@ -1,0 +1,13 @@
+{
+  "slug": "home",
+  "title": "Home",
+  "description": "Northwind Studio designs and builds websites for growing brands.",
+  "blocks": [
+    { "id": "b1", "type": "hero", "props": { "bg": "none", "pad": "xl", "width": "normal", "anchor": "", "eyebrow": "Design & build studio", "title": "Websites that work as hard as you do", "subtitle": "We help growing brands launch fast, editable websites. Every page on this site is managed with a drag-and-drop CMS stored in GitHub.", "buttonText": "Start a project", "buttonUrl": "#contact", "secondaryText": "See what we do", "secondaryUrl": "#features", "image": "", "align": "left" } },
+    { "id": "b2", "type": "stats", "props": { "bg": "subtle", "pad": "md", "width": "normal", "anchor": "", "items": "120+ | Sites launched\n4.9 | Average client rating\n48h | Typical first draft" } },
+    { "id": "b3", "type": "features", "props": { "bg": "none", "pad": "lg", "width": "normal", "anchor": "features", "title": "What we do", "intro": "Three things, done properly.", "items": "Strategy | We figure out what your site needs to say and who it needs to reach.\nDesign | Clean, distinctive layouts that feel like your brand.\nBuild | Fast static sites you can edit yourself, hosted free on GitHub Pages.", "columns": "3" } },
+    { "id": "b4", "type": "quote", "props": { "bg": "none", "pad": "md", "width": "normal", "anchor": "", "text": "We update our site every week now. Drag a section in, tweak the copy with AI, hit publish. Done.", "author": "Amaka Obi", "role": "Marketing lead, Kora Foods" } },
+    { "id": "b5", "type": "faq", "props": { "bg": "none", "pad": "md", "width": "narrow", "anchor": "", "title": "Questions", "items": "How do I edit this site? | Open /admin, drag blocks onto the canvas, edit them in the inspector, then publish to GitHub.\nDo I need a server? | No. Content is saved as JSON in your repo and GitHub Pages serves it.\nCan AI write my content? | Yes. The AI prompt builder generates whole sections you can drop onto the page." } },
+    { "id": "b6", "type": "cta", "props": { "bg": "accent", "pad": "lg", "width": "normal", "anchor": "contact", "title": "Let's build your next site", "text": "Tell us about your project and we'll reply within a day.", "buttonText": "Email us", "buttonUrl": "mailto:hello@example.com" } }
+  ]
+}
